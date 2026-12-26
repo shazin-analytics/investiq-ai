@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Research | INVESTIQ</title>
+    <link rel="stylesheet" href="/static/research.css">
+</head>
+<body class="research-page">
+<div class="research-app">
+    <aside class="research-sidebar">
+        <a class="research-brand" href="/" aria-label="INVESTIQ dashboard">
+            <span class="brand-mark">◆</span>
+            <span class="brand-copy"><strong>INVEST<span>IQ</span></strong><small>INTELLIGENCE PLATFORM</small></span>
+        </a>
+        <nav class="research-nav" aria-label="Main navigation">
+            <p class="nav-label">WORKSPACE</p>
+            <a class="nav-link" href="/">▦ <span>Dashboard</span></a>
+            <a class="nav-link" href="/comparison">◫ <span>Company Comparison</span></a>
+            <a class="nav-link active" href="/research" aria-current="page">◈ <span>AI Research</span></a>
+            <a class="nav-link" href="/reports">▤ <span>Reports</span></a>
+        </nav>
+        <div class="sidebar-status"><span class="status-indicator"></span><span>Local AI Engine</span><strong>ONLINE</strong></div>
+    </aside>
+
+    <main class="research-main">
+        <header class="research-page-header">
+            <div>
+                <p class="eyebrow">WORKSPACE / INTELLIGENCE</p>
+                <h1>AI Research Assistant</h1>
+                <p class="page-description">Explore company financial reports using AI-powered research.</p>
+            </div>
+            <div class="header-status"><span class="status-indicator"></span> SYSTEM ONLINE <span class="header-avatar">AI</span></div>
+        </header>
+
+        <section class="research-workspace">
+            <div class="workspace-heading">
+                <div class="assistant-identity">
+                    <div class="assistant-icon">✦</div>
+                    <div><h2>INVESTIQ AI Assistant</h2><p>Financial research powered by local AI and company reports</p></div>
+                </div>
+                <div class="workspace-badge"><span class="status-indicator"></span> AI ENGINE READY</div>
+            </div>
+
+            <div class="research-toolbar">
+                <div class="filter-group">
+                    <label for="company">COMPANY</label>
+                    <select id="company">
+                        <option value="Apple">Apple</option>
+                        <option value="Microsoft">Microsoft</option>
+                        <option value="Tesla">Tesla</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="year">FINANCIAL YEAR</label>
+                    <select id="year"><option value="2024">2024</option></select>
+                </div>
+                <div class="toolbar-spacer"></div>
+                <button class="clear-button" id="clearButton" type="button">↻ <span>Clear chat</span></button>
+            </div>
+
+            <div class="chat-shell">
+                <div id="chatMessages" class="chat-messages" aria-live="polite" aria-label="Chat messages">
+                    <div class="message ai-message">
+                        <div class="message-label">INVESTIQ AI</div>
+                        Hello! I'm your INVESTIQ AI Research Assistant.
+                        Ask me about company revenue, net income, profitability, financial performance, and business information.
+                        You can ask follow-up questions and I will use the recent conversation to understand what you mean.
+                    </div>
+                </div>
+                <div class="chat-composer">
+                    <textarea id="question" placeholder="Ask a financial research question..." rows="1" aria-label="Your research question"></textarea>
+                    <button id="sendButton" type="button"><span>Send</span><span aria-hidden="true">➤</span></button>
+                </div>
+                <div class="composer-footer"><span>Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line</span><span>Responses grounded in available company data</span></div>
+            </div>
+        </section>
+        <footer class="research-footer">INVESTIQ · POWERED BY LOCAL AI, RAG &amp; FINANCIAL INTELLIGENCE</footer>
+    </main>
+</div>
+<script>
+const questionInput = document.getElementById("question");
+    const sendButton = document.getElementById("sendButton");
+    const chatMessages = document.getElementById("chatMessages");
+    const clearButton = document.getElementById("clearButton");
+
+    let isSending = false;
+
+    // Keep one conversation ID for this browser tab session.
+    function createConversationId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+            return window.crypto.randomUUID();
+        }
+        return "investiq-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    }
+
+    let conversationId = sessionStorage.getItem("investiqConversationId");
+    if (!conversationId) {
+        conversationId = createConversationId();
+        sessionStorage.setItem("investiqConversationId", conversationId);
+    }
+
+    // Render the limited Markdown used by the research API as safe DOM nodes.
+    // Never interpret model output as HTML.
+    function appendInlineMarkdown(parent, value) {
+        const pattern = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
+        let last = 0;
+        for (const match of value.matchAll(pattern)) {
+            parent.appendChild(document.createTextNode(value.slice(last, match.index)));
+            const bold = match[0].startsWith("**");
+            const element = document.createElement(bold ? "strong" : "em");
+            element.textContent = match[0].slice(bold ? 2 : 1, bold ? -2 : -1);
+            parent.appendChild(element);
+            last = match.index + match[0].length;
+        }
+        parent.appendChild(document.createTextNode(value.slice(last)));
+    }
+
+    function renderResearchMarkdown(parent, content) {
+        const normalized = String(content)
+            .replace(/\\([#*])/g, "$1")
+            .replace(/\r\n/g, "\n");
+        let list = null;
+        for (const line of normalized.split("\n")) {
+            const trimmed = line.trim();
+            if (!trimmed) {
+                list = null;
+                continue;
+            }
+            const heading = trimmed.match(/^#{1,6}\s+(.+)$/);
+            const bullet = trimmed.match(/^[-*]\s+(.+)$/);
+            if (bullet) {
+                if (!list) {
+                    list = document.createElement("ul");
+                    parent.appendChild(list);
+                }
+                const item = document.createElement("li");
+                appendInlineMarkdown(item, bullet[1]);
+                list.appendChild(item);
+            } else {
+                list = null;
+                const element = document.createElement(heading ? "h4" : "p");
+                appendInlineMarkdown(element, heading ? heading[1] : trimmed);
+                parent.appendChild(element);
+            }
+        }
+    }
+
+    // Add a message to the chat
+    function addMessage(content, className, sources = null) {
+
+        const message = document.createElement("div");
+        message.className = "message " + className;
+
+        const label = document.createElement("div");
+        label.className = "message-label";
+
+        label.textContent =
+            className === "user-message"
+                ? "YOU"
+                : "INVESTIQ AI";
+
+        const text = document.createElement("div");
+        if (className === "ai-message") {
+            renderResearchMarkdown(text, content);
+        } else {
+            text.textContent = content;
+        }
+
+        message.appendChild(label);
+        message.appendChild(text);
+
+        // Display sources if returned by the API
+        if (sources && sources.length > 0) {
+
+            const sourceContainer = document.createElement("div");
+            sourceContainer.className = "source-text";
+
+            const sourceHeading = document.createElement("strong");
+            sourceHeading.textContent = "Sources: ";
+
+            sourceContainer.appendChild(sourceHeading);
+
+            sources.forEach((source, index) => {
+
+                const sourceName =
+                    typeof source === "string"
+                        ? source
+                        : source.source_file ||
+                          source.filename ||
+                          source.id ||
+                          `Source ${index + 1}`;
+
+                const sourceItem = document.createElement("span");
+                sourceItem.textContent =
+                    (index > 0 ? " · " : "") + sourceName;
+
+                sourceContainer.appendChild(sourceItem);
+
+            });
+
+            message.appendChild(sourceContainer);
+        }
+
+        chatMessages.appendChild(message);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Handle simple greetings without calling the RAG API
+    function isGreeting(question) {
+
+        const normalized = question
+            .toLowerCase()
+            .trim()
+            .replace(/[.!?]+$/, "");
+
+        const greetings = [
+            "hi",
+            "hello",
+            "hey",
+            "good morning",
+            "good afternoon",
+            "good evening",
+            "how are you"
+        ];
+
+        return greetings.includes(normalized);
+    }
+
+    function showTypingIndicator() {
+
+        const typing = document.createElement("div");
+
+        typing.id = "typingIndicator";
+        typing.className = "typing-message";
+        typing.textContent = "INVESTIQ is thinking...";
+
+        chatMessages.appendChild(typing);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+
+        const typing = document.getElementById("typingIndicator");
+
+        if (typing) {
+            typing.remove();
+        }
+    }
+
+    // Extract readable errors from FastAPI responses
+    function getErrorMessage(data, status) {
+
+        if (data && typeof data.detail === "string") {
+            return data.detail;
+        }
+
+        if (data && Array.isArray(data.detail)) {
+            return data.detail
+                .map(item => item.msg || JSON.stringify(item))
+                .join("\n");
+        }
+
+        if (data && typeof data.detail === "object") {
+            return JSON.stringify(data.detail, null, 2);
+        }
+
+        if (data && typeof data.message === "string") {
+            return data.message;
+        }
+
+        return `Request failed (HTTP ${status}). Please try again.`;
+    }
+
+    // Send a question to the backend
+    async function sendMessage() {
+
+        if (isSending) return;
+
+        const question = questionInput.value.trim();
+
+        if (!question) {
+            return;
+        }
+
+        addMessage(question, "user-message");
+
+        questionInput.value = "";
+
+        // Handle greetings locally
+        if (isGreeting(question)) {
+
+            addMessage(
+                "Hello! Welcome to INVESTIQ. I'm ready to help you research Apple, Microsoft, and Tesla financial reports. What would you like to know?",
+                "ai-message"
+            );
+
+            return;
+        }
+
+        // Reject overly short research questions
+        if (question.length < 3) {
+
+            addMessage(
+                "Please enter a more detailed financial research question.",
+                "error-message"
+            );
+
+            return;
+        }
+
+        const company = document.getElementById("company").value;
+        const year = Number(document.getElementById("year").value);
+
+        isSending = true;
+
+        sendButton.disabled = true;
+        sendButton.textContent = "Thinking...";
+
+        showTypingIndicator();
+
+        try {
+
+            const response = await fetch("/api/chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    question: question,
+                    company: company,
+                    year: year,
+                    conversation_id: conversationId
+                })
+
+            });
+
+            let data;
+
+            try {
+                data = await response.json();
+            } catch {
+                throw new Error("The server returned an invalid response.");
+            }
+
+            if (!response.ok) {
+                throw new Error(getErrorMessage(data, response.status));
+            }
+
+            if (!data || typeof data.answer !== "string") {
+                throw new Error("The server did not return a valid answer.");
+            }
+
+            addMessage(
+                data.answer,
+                "ai-message",
+                data.sources || data.source_documents || null
+            );
+
+        } catch (error) {
+
+            addMessage(
+                error.message || "Something went wrong. Please try again.",
+                "error-message"
+            );
+
+        } finally {
+
+            removeTypingIndicator();
+
+            isSending = false;
+
+            sendButton.disabled = false;
+            sendButton.textContent = "Send";
+
+            questionInput.focus();
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    }
+
+    // Send button
+    sendButton.addEventListener("click", sendMessage);
+
+    // Enter sends; Shift + Enter creates a new line
+    questionInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter" && !event.shiftKey) {
+
+            event.preventDefault();
+
+            sendMessage();
+        }
+
+    });
+
+    // Clear both the visible chat and the matching server-side conversation.
+    clearButton.addEventListener("click", async function() {
+
+        if (isSending) return;
+        clearButton.disabled = true;
+
+        try {
+            await fetch("/api/chat/clear", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ conversation_id: conversationId })
+            });
+        } catch (error) {
+            console.warn("Could not clear server-side chat history:", error);
+        } finally {
+            // A new ID prevents reuse of old history even if clearing failed.
+            conversationId = createConversationId();
+            sessionStorage.setItem("investiqConversationId", conversationId);
+            chatMessages.innerHTML = "";
+            addMessage(
+                "Hello! I'm your INVESTIQ AI Research Assistant. Ask me about company financial reports, revenue, profitability, and business information. Your new conversation is ready.",
+                "ai-message"
+            );
+            clearButton.disabled = false;
+        }
+
+    });
+</script>
+</body>
+</html>

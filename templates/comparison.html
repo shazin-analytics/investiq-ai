@@ -1,0 +1,838 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Comparison | INVESTIQ</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="/static/comparison.css">
+</head>
+
+<body class="comparison-page">
+
+<div class="app-container">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">◆</div>
+            <div>
+                <h2>INVEST<span>IQ</span></h2>
+                <small>INTELLIGENCE PLATFORM</small>
+            </div>
+        </div>
+
+        <nav>
+            <p class="nav-label">WORKSPACE</p>
+
+            <a href="/" class="nav-link">▦ Dashboard</a>
+
+            <a href="/comparison" class="nav-link active">
+                ◫ Company Comparison
+            </a>
+
+            <a href="/research" class="nav-link">
+                ◈ AI Research
+            </a>
+
+            <a href="#" class="nav-link">▤ Reports</a>
+
+            <p class="nav-label">SYSTEM</p>
+            <a href="#" class="nav-link">⚙ Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="status-dot"></div>
+            <span>Local AI Engine</span>
+            <small>ONLINE</small>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">WORKSPACE / COMPANY COMPARISON</p>
+                <h1>Company Comparison</h1>
+                <p class="subtitle">
+                    Compare financial performance across companies.
+                </p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="live-status">
+                    <span class="status-dot"></span>
+                    SYSTEM ONLINE
+                </span>
+                <div class="avatar">AI</div>
+            </div>
+        </header>
+
+        <div class="comparison-container">
+
+            <section class="comparison-heading">
+                <div>
+                    <h2>Financial Performance Analysis</h2>
+                    <p>Compare revenue, profitability and financial position.</p>
+                </div>
+            </section>
+
+            <section class="comparison-controls">
+
+                <label class="company-option">
+                    <input type="checkbox" value="Apple" checked>
+                    Apple
+                </label>
+
+                <label class="company-option">
+                    <input type="checkbox" value="Microsoft" checked>
+                    Microsoft
+                </label>
+
+                <label class="company-option">
+                    <input type="checkbox" value="Tesla" checked>
+                    Tesla
+                </label>
+
+                <select id="comparisonYear">
+                    <option value="2024">2024</option>
+                </select>
+
+                <button id="compareButton" type="button">
+                    Compare Companies
+                </button>
+
+            </section>
+
+            <div id="comparisonStatus" class="comparison-status">
+                Loading financial comparison data...
+            </div>
+
+            <section class="comparison-stats">
+
+                <div class="comparison-stat">
+                    <p>COMPANIES COMPARED</p>
+                    <h2 id="companiesCompared">--</h2>
+                    <span>Selected companies with available data</span>
+                </div>
+
+                <div class="comparison-stat">
+                    <p>HIGHEST REVENUE</p>
+                    <h2 id="highestRevenue">--</h2>
+                    <span id="highestRevenueCompany">Revenue leader</span>
+                </div>
+
+                <div class="comparison-stat">
+                    <p>HIGHEST NET INCOME</p>
+                    <h2 id="highestIncome">--</h2>
+                    <span id="highestIncomeCompany">Net income leader</span>
+                </div>
+
+            </section>
+
+            <section class="comparison-charts">
+
+                <div class="comparison-chart">
+                    <h3>Revenue Comparison</h3>
+                    <p class="section-description">Revenue in USD millions</p>
+
+                    <div class="chart-area">
+                        <canvas id="revenueComparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="comparison-chart">
+                    <h3>Net Income Comparison</h3>
+                    <p class="section-description">Net income in USD millions</p>
+
+                    <div class="chart-area">
+                        <canvas id="incomeComparisonChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="panel company-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Financial Metrics Comparison</h3>
+                        <p>Detailed financial data from annual reports.</p>
+                    </div>
+                </div>
+
+                <div class="comparison-table-wrapper">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>FINANCIAL METRIC</th>
+                                <th>APPLE</th>
+                                <th>MICROSOFT</th>
+                                <th>TESLA</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="comparisonTableBody">
+                            <tr>
+                                <td colspan="4">Loading comparison...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <section class="panel company-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Financial Ratios</h3>
+                        <p>Calculated from reported financial metrics.</p>
+                    </div>
+                </div>
+
+                <div class="comparison-table-wrapper">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>FINANCIAL RATIO</th>
+                                <th>APPLE</th>
+                                <th>MICROSOFT</th>
+                                <th>TESLA</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ratioTableBody">
+                            <tr>
+                                <td colspan="4">Loading ratios...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <section class="panel company-panel" id="aiInsightsPanel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>✦ Automated Comparison Insights</h3>
+                        <p>Financial analysis using Python and PostgreSQL.</p>
+                    </div>
+
+                    <button id="generateInsightsButton" type="button">
+                        Generate Insights
+                    </button>
+                </div>
+
+                <div id="aiInsightsStatus" class="comparison-status">
+                    Select companies and click Generate Insights.
+                </div>
+
+                <div id="aiInsightsContent" class="ai-insights-content"></div>
+
+            </section>
+
+        </div>
+
+        <footer>
+            INVESTIQ · POWERED BY LOCAL AI, RAG & FINANCIAL INTELLIGENCE
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+    const compareButton = document.getElementById("compareButton");
+    const comparisonStatus = document.getElementById("comparisonStatus");
+
+    const generateInsightsButton =
+        document.getElementById("generateInsightsButton");
+
+    const aiInsightsStatus =
+        document.getElementById("aiInsightsStatus");
+
+    const aiInsightsContent =
+        document.getElementById("aiInsightsContent");
+
+    let revenueChart = null;
+    let incomeChart = null;
+
+    const allCompanies = ["Apple", "Microsoft", "Tesla"];
+
+    function getSelectedCompanies() {
+        return Array.from(
+            document.querySelectorAll(
+                ".comparison-controls input[type='checkbox']:checked"
+            )
+        ).map(input => input.value);
+    }
+
+    function parseFinancialValue(value) {
+
+        if (value === null || value === undefined || value === "") {
+            return null;
+        }
+
+        if (typeof value === "number") {
+            return Number.isFinite(value) ? value : null;
+        }
+
+        const match = String(value).match(/-?[\d,]+(?:\.\d+)?/);
+
+        if (!match) {
+            return null;
+        }
+
+        const number = Number(match[0].replace(/,/g, ""));
+
+        return Number.isFinite(number) ? number : null;
+    }
+
+    function formatMoney(value) {
+
+        if (value === null || value === undefined || !Number.isFinite(value)) {
+            return "N/A";
+        }
+
+        return "$" + value.toLocaleString("en-US", {
+            maximumFractionDigits: 2
+        });
+    }
+
+    function formatRatio(value) {
+
+        if (value === null || !Number.isFinite(value)) {
+            return "N/A";
+        }
+
+        return value.toFixed(2) + "%";
+    }
+
+    function setStatus(message, type = "") {
+        comparisonStatus.textContent = message;
+        comparisonStatus.className = "comparison-status " + type;
+    }
+
+    function calculateRatio(numerator, denominator) {
+
+        if (
+            numerator === null ||
+            denominator === null ||
+            denominator === 0
+        ) {
+            return null;
+        }
+
+        return (numerator / denominator) * 100;
+    }
+
+    // Render all six financial metrics.
+    // The data uses camelCase because loadComparison() maps the API response.
+    function renderComparisonTable(data) {
+
+        const body = document.getElementById("comparisonTableBody");
+
+        const metrics = [
+            ["Revenue", "revenue"],
+            ["Net Income", "netIncome"],
+            ["Operating Income", "operatingIncome"],
+            ["Operating Cash Flow", "cashFlow"],
+            ["Total Assets", "totalAssets"],
+            ["Total Liabilities", "totalLiabilities"]
+        ];
+
+        body.innerHTML = "";
+
+        metrics.forEach(([label, key]) => {
+
+            const row = document.createElement("tr");
+
+            const labelCell = document.createElement("td");
+            labelCell.textContent = label;
+            row.appendChild(labelCell);
+
+            allCompanies.forEach(company => {
+
+                const cell = document.createElement("td");
+
+                const companyData = data.find(
+                    item => item.company.toLowerCase() === company.toLowerCase()
+                );
+
+                if (!companyData) {
+                    cell.textContent = "—";
+                } else {
+                    const value = companyData[key];
+
+                    cell.textContent =
+                        value !== null && value !== undefined
+                            ? value.toLocaleString("en-US")
+                            : "N/A";
+                }
+
+                row.appendChild(cell);
+            });
+
+            body.appendChild(row);
+        });
+    }
+
+    function renderRatioTable(data) {
+
+        const body = document.getElementById("ratioTableBody");
+
+        const ratioDefinitions = [
+            {
+                label: "Net Profit Margin",
+                calculate: item => calculateRatio(
+                    item.netIncome,
+                    item.revenue
+                )
+            },
+            {
+                label: "Operating Profit Margin",
+                calculate: item => calculateRatio(
+                    item.operatingIncome,
+                    item.revenue
+                )
+            },
+            {
+                label: "Operating Cash Flow / Net Income",
+                calculate: item => calculateRatio(
+                    item.cashFlow,
+                    item.netIncome
+                )
+            },
+            {
+                label: "Liabilities / Total Assets",
+                calculate: item => calculateRatio(
+                    item.totalLiabilities,
+                    item.totalAssets
+                )
+            }
+        ];
+
+        body.innerHTML = "";
+
+        ratioDefinitions.forEach(ratio => {
+
+            const row = document.createElement("tr");
+
+            const labelCell = document.createElement("td");
+            labelCell.textContent = ratio.label;
+            row.appendChild(labelCell);
+
+            allCompanies.forEach(company => {
+
+                const cell = document.createElement("td");
+
+                const companyData = data.find(
+                    item => item.company.toLowerCase() === company.toLowerCase()
+                );
+
+                cell.textContent = companyData
+                    ? formatRatio(ratio.calculate(companyData))
+                    : "—";
+
+                row.appendChild(cell);
+            });
+
+            body.appendChild(row);
+        });
+    }
+
+    function renderCharts(data) {
+
+        const labels = data.map(item => item.company);
+
+        const revenueValues = data.map(item => item.revenue);
+        const incomeValues = data.map(item => item.netIncome);
+
+        if (revenueChart) revenueChart.destroy();
+        if (incomeChart) incomeChart.destroy();
+
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#94a3b8" },
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: "#94a3b8" },
+                    grid: { color: "#273449" }
+                }
+            }
+        };
+
+        revenueChart = new Chart(
+            document.getElementById("revenueComparisonChart"),
+            {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [{
+                        label: "Revenue",
+                        data: revenueValues,
+                        backgroundColor: "#3b82f6",
+                        borderRadius: 6
+                    }]
+                },
+                options: chartOptions
+            }
+        );
+
+        incomeChart = new Chart(
+            document.getElementById("incomeComparisonChart"),
+            {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [{
+                        label: "Net Income",
+                        data: incomeValues,
+                        backgroundColor: "#10b981",
+                        borderRadius: 6
+                    }]
+                },
+                options: chartOptions
+            }
+        );
+    }
+
+    function renderSummary(data) {
+
+        document.getElementById("companiesCompared").textContent =
+            data.length;
+
+        const revenueLeader = data
+            .filter(item => item.revenue !== null)
+            .sort((a, b) => b.revenue - a.revenue)[0];
+
+        const incomeLeader = data
+            .filter(item => item.netIncome !== null)
+            .sort((a, b) => b.netIncome - a.netIncome)[0];
+
+        document.getElementById("highestRevenue").textContent =
+            revenueLeader ? formatMoney(revenueLeader.revenue) : "N/A";
+
+        document.getElementById("highestRevenueCompany").textContent =
+            revenueLeader ? revenueLeader.company : "No data";
+
+        document.getElementById("highestIncome").textContent =
+            incomeLeader ? formatMoney(incomeLeader.netIncome) : "N/A";
+
+        document.getElementById("highestIncomeCompany").textContent =
+            incomeLeader ? incomeLeader.company : "No data";
+    }
+
+    // Safely render Markdown headings, paragraphs, lists and tables.
+    function renderAIInsights(markdown) {
+
+        const escapeHTML = value => String(value).replace(
+            /[&<>"']/g,
+            character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]
+        );
+
+        const inlineFormat = value =>
+            escapeHTML(value).replace(
+                /\*\*(.*?)\*\*/g,
+                "<strong>$1</strong>"
+            );
+
+        const lines = String(markdown || "").split("\n");
+
+        let html = "";
+        let tableRows = [];
+        let listItems = [];
+
+        function closeTable() {
+
+            if (!tableRows.length) return;
+
+            const rows = tableRows.filter(
+                line => !/^\|[\s|:-]+\|$/.test(line.trim())
+            );
+
+            if (rows.length) {
+
+                html += "<div class='comparison-table-wrapper'><table>";
+
+                rows.forEach((line, index) => {
+
+                    const cells = line
+                        .trim()
+                        .replace(/^\||\|$/g, "")
+                        .split("|")
+                        .map(cell => cell.trim());
+
+                    const tag = index === 0 ? "th" : "td";
+
+                    html += "<tr>" + cells.map(cell =>
+                        `<${tag}>${inlineFormat(cell)}</${tag}>`
+                    ).join("") + "</tr>";
+                });
+
+                html += "</table></div>";
+            }
+
+            tableRows = [];
+        }
+
+        function closeList() {
+
+            if (!listItems.length) return;
+
+            html += "<ul>" + listItems.map(item =>
+                `<li>${inlineFormat(item)}</li>`
+            ).join("") + "</ul>";
+
+            listItems = [];
+        }
+
+        lines.forEach(line => {
+
+            const trimmed = line.trim();
+
+            if (/^\|.*\|$/.test(trimmed)) {
+                closeList();
+                tableRows.push(trimmed);
+                return;
+            }
+
+            closeTable();
+
+            if (/^[-*]\s+/.test(trimmed)) {
+                listItems.push(trimmed.replace(/^[-*]\s+/, ""));
+                return;
+            }
+
+            closeList();
+
+            if (trimmed.startsWith("### ")) {
+                html += `<h3>${inlineFormat(trimmed.substring(4))}</h3>`;
+            } else if (trimmed.startsWith("## ")) {
+                html += `<h3>${inlineFormat(trimmed.substring(3))}</h3>`;
+            } else if (trimmed.startsWith("# ")) {
+                html += `<h3>${inlineFormat(trimmed.substring(2))}</h3>`;
+            } else if (trimmed) {
+                html += `<p>${inlineFormat(trimmed)}</p>`;
+            }
+        });
+
+        closeTable();
+        closeList();
+
+        aiInsightsContent.innerHTML = html;
+    }
+
+    // Generate deterministic financial comparison insights.
+    async function loadAIInsights() {
+
+        const selectedCompanies = getSelectedCompanies();
+        const year = document.getElementById("comparisonYear").value;
+
+        if (selectedCompanies.length === 0) {
+            aiInsightsStatus.textContent =
+                "Please select at least one company.";
+
+            aiInsightsStatus.className = "comparison-status error";
+            return;
+        }
+
+        generateInsightsButton.disabled = true;
+        generateInsightsButton.textContent = "Generating...";
+
+        aiInsightsStatus.textContent =
+            "Analyzing financial data. Please wait...";
+
+        aiInsightsStatus.className = "comparison-status";
+        aiInsightsContent.innerHTML = "";
+
+        try {
+
+            const params = new URLSearchParams({
+                companies: selectedCompanies.join(","),
+                year
+            });
+
+            const response = await fetch(
+                `/api/comparison/insights?${params.toString()}`
+            );
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error("The server returned an invalid response.");
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.detail || "Unable to generate comparison insights."
+                );
+            }
+
+            if (!result.insights) {
+                throw new Error("No comparison insights were returned.");
+            }
+
+            renderAIInsights(result.insights);
+
+            aiInsightsStatus.textContent =
+                `Financial analysis generated successfully for ${year}.`;
+
+            aiInsightsStatus.className =
+                "comparison-status success";
+
+        } catch (error) {
+
+            aiInsightsStatus.textContent =
+                error.message || "Unable to generate comparison insights.";
+
+            aiInsightsStatus.className = "comparison-status error";
+
+            console.error("Comparison insights error:", error);
+
+        } finally {
+
+            generateInsightsButton.disabled = false;
+            generateInsightsButton.textContent = "Generate Insights";
+        }
+    }
+
+    // Retrieve financial comparison data from PostgreSQL.
+    async function loadComparison() {
+
+        const selectedCompanies = getSelectedCompanies();
+        const year = document.getElementById("comparisonYear").value;
+
+        if (selectedCompanies.length === 0) {
+            setStatus("Please select at least one company.", "error");
+            return;
+        }
+
+        compareButton.disabled = true;
+        compareButton.textContent = "Loading...";
+
+        setStatus("Retrieving financial data from PostgreSQL...");
+
+        aiInsightsContent.innerHTML = "";
+
+        aiInsightsStatus.textContent =
+            "Click Generate Insights to analyze this comparison.";
+
+        aiInsightsStatus.className = "comparison-status";
+
+        try {
+
+            const params = new URLSearchParams({
+                companies: selectedCompanies.join(","),
+                year
+            });
+
+            const response = await fetch(
+                `/api/comparison?${params.toString()}`
+            );
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error("The server returned an invalid response.");
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    result.detail || "Unable to retrieve comparison data."
+                );
+            }
+
+            if (!Array.isArray(result.comparison)) {
+                throw new Error("Unexpected comparison data format.");
+            }
+
+            const data = result.comparison.map(item => ({
+
+                company: item.company,
+                year: item.year,
+
+                revenue: parseFinancialValue(item.revenue),
+                netIncome: parseFinancialValue(item.net_income),
+                operatingIncome: parseFinancialValue(item.operating_income),
+                cashFlow: parseFinancialValue(item.cash_flow),
+                totalAssets: parseFinancialValue(item.total_assets),
+                totalLiabilities: parseFinancialValue(item.total_liabilities),
+
+                raw: item
+            }));
+
+            if (data.length === 0) {
+                throw new Error(
+                    "No financial records found for these companies."
+                );
+            }
+
+            renderSummary(data);
+            renderCharts(data);
+            renderComparisonTable(data);
+            renderRatioTable(data);
+
+            setStatus(
+                `Successfully loaded ${data.length} company record(s) for ${year}.`,
+                "success"
+            );
+
+        } catch (error) {
+
+            setStatus(
+                error.message || "Something went wrong.",
+                "error"
+            );
+
+            console.error("Comparison error:", error);
+
+        } finally {
+
+            compareButton.disabled = false;
+            compareButton.textContent = "Compare Companies";
+        }
+    }
+
+    compareButton.addEventListener("click", loadComparison);
+
+    generateInsightsButton.addEventListener(
+        "click",
+        loadAIInsights
+    );
+
+    // Load all three companies when the page opens.
+    loadComparison();
+
+</script>
+
+</body>
+</html>

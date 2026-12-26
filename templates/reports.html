@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Reports | INVESTIQ</title>
+    <link rel="stylesheet" href="/static/report.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">I</div>
+            <div>
+                <h2>INVESTIQ</h2>
+                <span>INTELLIGENCE PLATFORM</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/comparison">Company Comparison</a>
+            <a href="/research">AI Research</a>
+            <a href="/reports" class="active">Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="online-dot"></span>
+            LOCAL AI ENGINE ONLINE
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <span class="eyebrow">INVESTMENT INTELLIGENCE</span>
+                <h1>Financial Reports</h1>
+                <p>Generate and download company financial research reports.</p>
+            </div>
+
+            <div class="system-status">
+                <span class="online-dot"></span>
+                SYSTEM ONLINE
+            </div>
+        </header>
+
+        <section class="intro-panel">
+            <div>
+                <span class="eyebrow">REPORT CENTER</span>
+                <h2>Your financial research, in one place.</h2>
+                <p>
+                    Access company financial metrics, profitability
+                    calculations, risk factors and growth drivers
+                    in downloadable PDF reports.
+                </p>
+            </div>
+            <div class="report-icon">▤</div>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <h2>Available Company Reports</h2>
+                <p>Financial year 2024 · Source: PostgreSQL</p>
+            </div>
+            <span class="report-count">03 COMPANIES</span>
+        </section>
+
+        <section class="report-grid">
+
+            <article class="report-card">
+                <div class="company-top">
+                    <div class="company-logo apple">A</div>
+                    <span class="year-tag">2024</span>
+                </div>
+                <h3>Apple Inc.</h3>
+                <p>
+                    Financial performance, profitability,
+                    major risk factors and growth drivers.
+                </p>
+                <div class="report-details">
+                    <span>Financial metrics</span>
+                    <span>Risk analysis</span>
+                    <span>Profit margins</span>
+                </div>
+                <a class="download-button"
+                   href="/api/reports/Apple/2024/pdf">
+                    Download PDF <span>↓</span>
+                </a>
+            </article>
+
+            <article class="report-card">
+                <div class="company-top">
+                    <div class="company-logo microsoft">M</div>
+                    <span class="year-tag">2024</span>
+                </div>
+                <h3>Microsoft Corporation</h3>
+                <p>
+                    Financial performance, profitability,
+                    major risk factors and growth drivers.
+                </p>
+                <div class="report-details">
+                    <span>Financial metrics</span>
+                    <span>Risk analysis</span>
+                    <span>Profit margins</span>
+                </div>
+                <a class="download-button"
+                   href="/api/reports/Microsoft/2024/pdf">
+                    Download PDF <span>↓</span>
+                </a>
+            </article>
+
+            <article class="report-card">
+                <div class="company-top">
+                    <div class="company-logo tesla">T</div>
+                    <span class="year-tag">2024</span>
+                </div>
+                <h3>Tesla, Inc.</h3>
+                <p>
+                    Financial performance, profitability,
+                    major risk factors and growth drivers.
+                </p>
+                <div class="report-details">
+                    <span>Financial metrics</span>
+                    <span>Risk analysis</span>
+                    <span>Profit margins</span>
+                </div>
+                <a class="download-button"
+                   href="/api/reports/Tesla/2024/pdf">
+                    Download PDF <span>↓</span>
+                </a>
+            </article>
+
+        </section>
+
+        <section class="info-panel">
+            <div class="info-icon">i</div>
+            <div>
+                <h3>About these reports</h3>
+                <p>
+                    Reports are generated dynamically from financial
+                    records stored in PostgreSQL. Profit margins are
+                    calculated from the stored revenue and income values.
+                    Risk factors and growth drivers use previously
+                    extracted company disclosures.
+                </p>
+            </div>
+        </section>
+
+        <footer>
+            INVESTIQ AI · FINANCIAL INTELLIGENCE PLATFORM
+            <a href="/">Back to Dashboard →</a>
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>
